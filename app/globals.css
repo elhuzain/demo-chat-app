@@ -212,10 +212,3 @@
 @theme inline static {
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
-
-/* create-next-app leftovers still used by app/page.tsx (bg-foreground,
-   text-background). Delete along with that page. */
-@theme inline {
-  --color-background: var(--color-paper);
-  --color-foreground: var(--color-ink);
-}

@@ -13,25 +13,20 @@ type MessageListProps = {
 export function MessageList({ messages, members, onReply }: MessageListProps) {
   return (
     <div className="flex flex-col gap-2">
-      {messages.map((message, index) => {
-        const author = members.find((m) => m.id === message.authorId);
-        if (!author) return null;
-        return (
-          <Fragment key={message.id}>
-            {message.day !== messages[index - 1]?.day && (
-              <div className="px-4 py-1">
-                <DateDivider label={message.day} />
-              </div>
-            )}
-            <Message
-              message={message}
-              author={author}
-              members={members}
-              onReply={() => onReply?.(message.id)}
-            />
-          </Fragment>
-        );
-      })}
+      {messages.map((message, index) => (
+        <Fragment key={message.id}>
+          {message.day !== messages[index - 1]?.day && (
+            <div className="px-4 py-1">
+              <DateDivider label={message.day} />
+            </div>
+          )}
+          <Message
+            message={message}
+            members={members}
+            onReply={() => onReply?.(message.id)}
+          />
+        </Fragment>
+      ))}
     </div>
   );
 }

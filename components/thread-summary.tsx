@@ -1,8 +1,8 @@
-import type { Member } from "@/lib/chat";
+import type { Profile } from "@/lib/chat";
 import { AvatarStack } from "./list/avatar-stack";
 
 type ThreadSummaryProps = {
-  participants: Member[];
+  participants: Profile[];
   replies: number;
   lastReply: string;
   onOpen?: () => void;

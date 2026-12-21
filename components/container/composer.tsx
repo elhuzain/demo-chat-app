@@ -27,7 +27,7 @@ export function Composer({ members, initialDraft = "", onSend }: ComposerProps) 
   const [dismissed, setDismissed] = useState(false);
 
   // The @word that ends at the caret, if there is one
-  const query = /(?:^|\s)@(\w*)$/.exec(draft.slice(0, caret))?.[1];
+  const query = /(?:^|\s)@([\p{L}\p{M}\p{N}_]*)$/u.exec(draft.slice(0, caret))?.[1];
   const matches =
     query === undefined
       ? []

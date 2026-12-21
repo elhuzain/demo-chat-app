@@ -47,10 +47,7 @@ export function ChannelView({
       <PanelHeader className="px-4 @[720px]:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {leading}
-          <ChannelHeading
-            name={channel.name}
-            description={channel.description}
-          />
+          <ChannelHeading name={channel.name} topic={channel.topic} />
         </div>
         <Button onClick={onEditChannel}>Edit channel</Button>
       </PanelHeader>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import type { AvatarIcon } from "@/lib/chat";
 import { channels, currentUserId, members, messages } from "@/lib/chat-sample";
 import { Avatar } from "../avatar";
+import { AvatarOption } from "../avatar-option";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { ChannelHeading } from "../channel-heading";
@@ -18,6 +20,7 @@ import { PanelHeader } from "../container/panel-header";
 import { Sidebar } from "../container/sidebar";
 import { DateDivider } from "../date-divider";
 import { InlineCode } from "../inline-code";
+import { AvatarPicker } from "../list/avatar-picker";
 import { AvatarStack } from "../list/avatar-stack";
 import { ChannelList } from "../list/channel-list";
 import { Markdown } from "../list/markdown";
@@ -34,9 +37,11 @@ import { MessageActions } from "../message-actions";
 import { PresenceDot } from "../presence-dot";
 import { Specimen } from "../specimen";
 import { ThreadSummary } from "../thread-summary";
+import { TextField } from "../text-field";
 import { TypingIndicator } from "../typing-indicator";
 import { UserCard } from "../user-card";
 import { ChatPage } from "./chat-page";
+import { JoinPage } from "./join-page";
 
 const [ahmed, lina, omar, salma, sara, karim] = members;
 const [general, design, random, announcements] = channels;
@@ -45,6 +50,7 @@ const names = members.map((m) => m.name);
 
 export function ComponentGallery() {
   const [channelId, setChannelId] = useState(general.id);
+  const [icon, setIcon] = useState<AvatarIcon>("star");
   const [mode, setMode] = useState<"Write" | "Preview">("Write");
 
   return (
@@ -86,6 +92,22 @@ export function ComponentGallery() {
             <Avatar icon="moon" size="sm" />
           </div>
         </Specimen>
+        <Specimen name="Avatar option" path="avatar-option.tsx">
+          <div className="flex gap-frame-pad">
+            <AvatarOption icon="cat" name="example-icon" defaultChecked />
+            <AvatarOption icon="bird" name="example-icon" />
+          </div>
+        </Specimen>
+        <Specimen name="Text field" path="text-field.tsx">
+          <div className="flex max-w-80 flex-col gap-space-s">
+            <TextField label="Name" placeholder="Lina" />
+            <TextField
+              label="Name"
+              defaultValue="Omar"
+              error="Someone online is already using that name."
+            />
+          </div>
+        </Specimen>
         <Specimen name="Presence dot" path="presence-dot.tsx">
           <div className="flex items-center gap-space-s">
             <PresenceDot presence="online" />
@@ -108,10 +130,7 @@ export function ComponentGallery() {
           </div>
         </Specimen>
         <Specimen name="Channel heading" path="channel-heading.tsx">
-          <ChannelHeading
-            name={general.name}
-            description={general.description}
-          />
+          <ChannelHeading name={general.name} topic={general.topic} />
         </Specimen>
         <Specimen name="Member item" path="member-item.tsx">
           <div className="flex max-w-64 flex-col gap-3.5">
@@ -131,7 +150,6 @@ export function ComponentGallery() {
           <div className="pt-4">
             <Message
               message={messages.general[0]}
-              author={omar}
               members={members}
               highlighted
             />
@@ -200,6 +218,11 @@ export function ComponentGallery() {
               query="Sa"
               activeIndex={0}
             />
+          </div>
+        </Specimen>
+        <Specimen name="Avatar picker" path="list/avatar-picker.tsx">
+          <div className="max-w-96">
+            <AvatarPicker value={icon} onChange={setIcon} />
           </div>
         </Specimen>
         <Specimen name="Avatar stack" path="list/avatar-stack.tsx">
@@ -282,9 +305,12 @@ export function ComponentGallery() {
       </GallerySection>
 
       <GallerySection
-        title="Page"
-        description="The full chat screen. Switch channels, mention someone, or send a message."
+        title="Pages"
+        description="The full screens. Join, switch channels, mention someone, or send a message."
       >
+        <div className="mb-space-m h-[720px] overflow-hidden rounded-md border border-line">
+          <JoinPage takenNames={names} />
+        </div>
         <div className="h-[900px] overflow-hidden rounded-md border border-line">
           <ChatPage
             channels={channels}

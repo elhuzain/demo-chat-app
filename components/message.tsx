@@ -6,8 +6,7 @@ import { ThreadSummary } from "./thread-summary";
 
 type MessageProps = {
   message: ChatMessage;
-  author: Member;
-  /** Everyone who can be mentioned or appear in the thread */
+  /** Everyone who can be mentioned */
   members: Member[];
   /** Show the hover state permanently */
   highlighted?: boolean;
@@ -16,12 +15,11 @@ type MessageProps = {
 
 export function Message({
   message,
-  author,
   members,
   highlighted,
   onReply,
 }: MessageProps) {
-  const { thread } = message;
+  const { author, thread } = message;
   return (
     <article
       className={`group relative flex gap-3 rounded-md px-4 py-3 hover:bg-paper-raised focus-within:bg-paper-raised ${
@@ -38,9 +36,7 @@ export function Message({
         {thread && (
           <div className="mt-2">
             <ThreadSummary
-              participants={thread.participantIds.flatMap(
-                (id) => members.find((m) => m.id === id) ?? [],
-              )}
+              participants={thread.participants}
               replies={thread.replies}
               lastReply={thread.lastReply}
               onOpen={onReply}

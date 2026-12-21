@@ -9,7 +9,7 @@ export type Block =
   | { type: "code"; value: string };
 
 const INLINE =
-  /`([^`\n]+)`|\*\*(.+?)\*\*|(?<!\w)_([^_\n]+)_(?!\w)|(?<!\w)@(\w+)/g;
+  /`([^`\n]+)`|\*\*(.+?)\*\*|(?<![\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])@([\p{L}\p{M}\p{N}_]+)/gu;
 const LIST_ITEM = /^\s*[-*]\s+(.*)$/;
 const FENCE = /^```/;
 

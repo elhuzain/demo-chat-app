@@ -1,15 +1,13 @@
-import { ChatPage } from "@/components/page/chat-page";
+import { ChatApp } from "@/components/page/chat-app";
 import { channels, currentUserId, members, messages } from "@/lib/chat-sample";
 
 export default function Home() {
   return (
     <main className="h-dvh">
-      <ChatPage
+      <ChatApp
         channels={channels}
-        members={members}
+        members={members.filter((m) => m.id !== currentUserId)}
         messages={messages}
-        currentUserId={currentUserId}
-        typing="Omar"
       />
     </main>
   );

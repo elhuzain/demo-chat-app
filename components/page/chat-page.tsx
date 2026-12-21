@@ -2,7 +2,7 @@
 
 import { Menu } from "lucide-react";
 import { useState } from "react";
-import type { Channel, ChatMessage, Member } from "@/lib/chat";
+import type { Channel, ChatMessage, Member, Profile } from "@/lib/chat";
 import { Button } from "../button";
 import { ChannelView } from "../container/channel-view";
 import { MembersPanel } from "../container/members-panel";
@@ -16,6 +16,7 @@ type ChatPageProps = {
   /** Name of whoever is typing in the first channel */
   typing?: string;
   initialDraft?: string;
+  onLeave?: () => void;
 };
 
 /**
@@ -29,6 +30,7 @@ export function ChatPage({
   currentUserId,
   typing,
   initialDraft,
+  onLeave,
 }: ChatPageProps) {
   const [channels, setChannels] = useState(initialChannels);
   const [messages, setMessages] = useState(initialMessages);
@@ -47,10 +49,10 @@ export function ChatPage({
     );
   }
 
-  function send(channelId: string, text: string) {
+  function send(author: Profile, channelId: string, text: string) {
     const message: ChatMessage = {
       id: crypto.randomUUID(),
-      authorId: currentUserId,
+      author,
       day: "Today",
       time: new Date().toLocaleTimeString("en-GB", {
         hour: "2-digit",
@@ -79,6 +81,7 @@ export function ChatPage({
             activeId={channel.id}
             user={user}
             onSelectChannel={selectChannel}
+            onLeave={onLeave}
           />
         </div>
         {navOpen && (
@@ -96,7 +99,7 @@ export function ChatPage({
           members={members}
           typing={isFirst ? typing : undefined}
           initialDraft={isFirst ? initialDraft : undefined}
-          onSend={(text) => send(channel.id, text)}
+          onSend={(text) => send({ name: user.name, icon: user.icon }, channel.id, text)}
           leading={
             <Button
               variant="text"

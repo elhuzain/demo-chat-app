@@ -13,19 +13,19 @@ export const members: Member[] = [
 ];
 
 export const channels: Channel[] = [
-  { id: "general", name: "general", description: "Company-wide chat. Say hi." },
-  { id: "design", name: "design", description: "Work in progress and feedback.", unread: true },
-  { id: "random", name: "random", description: "Anything goes.", unread: true, mentions: 2 },
-  { id: "announcements", name: "announcements", description: "News for everyone." },
-  { id: "help", name: "help", description: "Ask a question.", unread: true, mentions: 1 },
-  { id: "music-club", name: "music-club", description: "What are you listening to?" },
+  { id: "general", name: "general", topic: "Company-wide chat. Say hi." },
+  { id: "design", name: "design", topic: "Work in progress and feedback.", unread: true },
+  { id: "random", name: "random", topic: "Anything goes.", unread: true, mentions: 2 },
+  { id: "announcements", name: "announcements", topic: "News for everyone." },
+  { id: "help", name: "help", topic: "Ask a question.", unread: true, mentions: 1 },
+  { id: "music-club", name: "music-club", topic: "What are you listening to?" },
 ];
 
 export const messages: Record<string, ChatMessage[]> = {
   general: [
     {
       id: "m1",
-      authorId: "omar",
+      author: { name: "Omar", icon: "bolt" },
       day: "Today",
       time: "10:04",
       text: `Quick checklist before we merge the socket layer:
@@ -33,14 +33,17 @@ export const messages: Record<string, ChatMessage[]> = {
 - Drop users from the list on \`disconnect\`, not on blur
 - _Don't_ persist anything server-side`,
       thread: {
-        participantIds: ["sara", "lina"],
+        participants: [
+          { name: "Sara", icon: "leaf" },
+          { name: "Lina", icon: "moon" },
+        ],
         replies: 3,
         lastReply: "9m ago",
       },
     },
     {
       id: "m2",
-      authorId: "sara",
+      author: { name: "Sara", icon: "leaf" },
       day: "Today",
       time: "10:11",
       text: `@Ahmed can you check how code blocks render? This one wraps oddly:
@@ -52,7 +55,7 @@ socket.on("presence", ({ id, status }) => {
     },
     {
       id: "m3",
-      authorId: "ahmed",
+      author: { name: "Ahmed", icon: "star" },
       day: "Today",
       time: "10:14",
       text: "Looks fine here. You can test it now: switch _Write_ to **Preview** before you send.",

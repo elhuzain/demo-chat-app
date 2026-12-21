@@ -1,31 +1,135 @@
 # demo-chat-app
 
-A demo chat interface built with Next.js, Tailwind CSS v4 and the elhuzain
-design tokens. It uses sample data: there is no server yet.
+A Slack-like chat app, built as a portfolio project to practise real-time
+messaging and presence. It's a demo, not a production app: there are no
+accounts, and all messages are public.
 
-## Run it
+**Stack:** Next.js 16, React 19, Tailwind CSS v4, and Supabase (Postgres and
+Realtime).
 
-```bash
-npm install
-npm run dev
+## Status
+
+The interface and database schema are ready, but not connected to each other
+yet. For now the chat runs on sample data, and messages disappear on reload.
+
+- [x] Design tokens, with light and dark themes
+- [x] Chat interface: channels, members, Markdown messages with preview, and
+      `@mention` autocomplete
+- [x] Join screen: pick a name and an icon
+- [x] Database schema, access rules and seed data
+- [ ] Live messages
+- [ ] Presence (online and away) and typing indicators
+- [ ] Unread and mention indicators from real data
+- [ ] Threads
+- [ ] Create, edit and delete channels
+- [ ] Nightly reset to the seed data
+
+## Setup
+
+You need Node.js 20.9 or later, and a free [Supabase](https://supabase.com)
+project. Until live messages are added, you can skip steps 2 and 3 and still
+run the app.
+
+1. **Install the dependencies**
+
+   ```bash
+   npm install
+   ```
+
+2. **Create the database.** In the Supabase dashboard, open the SQL editor and
+   run these files in order:
+
+   1. `supabase/migrations/20261221000000_chat_schema.sql`
+   2. `supabase/seed.sql`
+
+   The seed **deletes all channels and messages** before adding the demo
+   content.
+
+3. **Add the environment variables**
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   | Variable | Where to find it |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://<project-id>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Settings > API Keys > Publishable key |
+
+   Both are sent to the browser, so never use a secret or `service_role` key.
+
+4. **Start the app**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open <http://localhost:3000>. To chat as a second user, open another tab:
+   each tab joins separately.
+
+## Pages
+
+| Path | Shows |
+|---|---|
+| `/` | The join screen, then the chat |
+| `/components` | Every component, with examples |
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds for production |
+| `npm start` | Serves the production build |
+| `npm run lint` | Runs ESLint |
+| `npx tsx scripts/check-contrast.ts` | Checks the text contrast of the colour tokens |
+
+## Project structure
+
+```
+app/                 Routes, and the design tokens in globals.css
+components/          Single elements, such as a button or a message
+  list/              Elements that repeat a block for each item
+  container/         Elements that hold other elements
+  page/              Full pages
+lib/                 Types, session, Markdown parser, sample data, raw tokens
+scripts/             Development checks
+supabase/            Database migrations and seed data
 ```
 
-- `/` is the chat screen
-- `/components` shows every component
+The colour, type and spacing values are in both `app/globals.css` and
+`lib/tokens.ts`. Change them together.
 
-## Checks
+## How it works
 
-```bash
-npm run lint
-npm run build
-npx tsx scripts/check-contrast.ts
-```
+### Users
 
-## Structure
+Users aren't stored. A name, an icon and a random ID are kept in the tab's
+`sessionStorage`, so they survive a reload but not closing the tab. Each message
+saves a copy of its sender's name and icon.
 
-- `app/globals.css`: design tokens (raw values mirrored in `lib/tokens.ts`)
-- `components/`: single elements
-- `components/list/`: elements that repeat a block for each item
-- `components/container/`: elements that hold other elements
-- `components/page/`: full pages
-- `lib/`: types, sample data and the Markdown parser
+Names are 2 to 20 letters, numbers or underscores in any script, with no spaces.
+A name can't be used by two people online at once. With no accounts, this is a
+courtesy and not security: anyone calling the API directly can use any name.
+
+### Database
+
+| Table | Columns |
+|---|---|
+| `channel` | `id`, `name`, `topic`, `created_at` |
+| `message` | `id`, `channel_id`, `parent_id`, `content`, `user_name`, `user_icon`, `mentions`, `created_at` |
+
+- Messages can be read and sent, but not edited or deleted.
+- A message with a `parent_id` is a thread reply. Threads are one level deep.
+- Anyone can create, edit or delete a channel, except `#general`. Deleting a
+  channel deletes its messages.
+
+The database enforces these rules with grants, row level security, constraints
+and a trigger.
+
+### Real time (planned)
+
+Each visitor will connect once, when they open the app, and share which channel
+they're in. That one connection will supply every channel's member list, and
+the unread and mention indicators for channels that aren't open. Presence,
+typing and unread state won't be stored in the database.

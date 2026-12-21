@@ -148,6 +148,11 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -203,10 +208,14 @@
   --color-danger: #c8372d;
 }
 
+/* Code in messages, and the composer's Markdown hints */
+@theme inline static {
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+}
+
 /* create-next-app leftovers still used by app/page.tsx (bg-foreground,
-   text-background, font-mono). Delete along with that page. */
+   text-background). Delete along with that page. */
 @theme inline {
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);
-  --font-mono: var(--font-geist-mono);
 }

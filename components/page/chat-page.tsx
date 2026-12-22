@@ -2,7 +2,7 @@
 
 import { Menu } from "lucide-react";
 import { useState } from "react";
-import type { Channel, ChatMessage, Member, Profile } from "@/lib/chat";
+import type { Channel, ChatMessage, Member } from "@/lib/chat";
 import { Button } from "../button";
 import { ChannelView } from "../container/channel-view";
 import { MembersPanel } from "../container/members-panel";
@@ -16,57 +16,44 @@ type ChatPageProps = {
   /** Name of whoever is typing in the first channel */
   typing?: string;
   initialDraft?: string;
+  /** False while the live connection is down */
+  connected?: boolean;
+  onSend?: (channelId: string, text: string) => void;
+  onRetry?: (messageId: string) => void;
   onLeave?: () => void;
 };
 
 /**
  * The whole chat screen. Fills its parent, and adapts to the parent's width
- * rather than the window's. State is local: nothing is sent to a server.
+ * rather than the window's.
  */
 export function ChatPage({
-  channels: initialChannels,
+  channels,
   members,
-  messages: initialMessages,
+  messages,
   currentUserId,
   typing,
   initialDraft,
+  connected,
+  onSend,
+  onRetry,
   onLeave,
 }: ChatPageProps) {
-  const [channels, setChannels] = useState(initialChannels);
-  const [messages, setMessages] = useState(initialMessages);
-  const [activeId, setActiveId] = useState(initialChannels[0]?.id);
+  const [seenIds, setSeenIds] = useState<string[]>([]);
+  const [activeId, setActiveId] = useState(channels[0]?.id);
   const [navOpen, setNavOpen] = useState(false);
 
-  const channel = channels.find((c) => c.id === activeId);
+  const channel = channels.find((c) => c.id === activeId) ?? channels[0];
   const user = members.find((m) => m.id === currentUserId);
   if (!channel || !user) return null;
 
   function selectChannel(id: string) {
     setActiveId(id);
     setNavOpen(false);
-    setChannels((all) =>
-      all.map((c) => (c.id === id ? { ...c, unread: false, mentions: 0 } : c)),
-    );
+    setSeenIds((ids) => [...ids, id]);
   }
 
-  function send(author: Profile, channelId: string, text: string) {
-    const message: ChatMessage = {
-      id: crypto.randomUUID(),
-      author,
-      day: "Today",
-      time: new Date().toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      text,
-    };
-    setMessages((all) => ({
-      ...all,
-      [channelId]: [...(all[channelId] ?? []), message],
-    }));
-  }
-
-  const isFirst = channel.id === initialChannels[0].id;
+  const isFirst = channel.id === channels[0].id;
 
   return (
     <div className="@container h-full">
@@ -77,7 +64,9 @@ export function ChatPage({
           } @[720px]:static @[720px]:block @[720px]:shadow-none`}
         >
           <Sidebar
-            channels={channels}
+            channels={channels.map((c) =>
+              seenIds.includes(c.id) ? { ...c, unread: false, mentions: 0 } : c,
+            )}
             activeId={channel.id}
             user={user}
             onSelectChannel={selectChannel}
@@ -99,7 +88,9 @@ export function ChatPage({
           members={members}
           typing={isFirst ? typing : undefined}
           initialDraft={isFirst ? initialDraft : undefined}
-          onSend={(text) => send({ name: user.name, icon: user.icon }, channel.id, text)}
+          connected={connected}
+          onSend={(text) => onSend?.(channel.id, text)}
+          onRetry={onRetry}
           leading={
             <Button
               variant="text"

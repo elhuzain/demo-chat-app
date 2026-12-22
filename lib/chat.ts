@@ -65,5 +65,9 @@ export type ChatMessage = {
   time: string;
   /** Markdown source */
   text: string;
+  /** Names to highlight as mentions, saved when the message was sent */
+  mentions: string[];
+  /** Only set on this tab's own messages, until the server has them */
+  status?: "sending" | "failed";
   thread?: Thread;
 };

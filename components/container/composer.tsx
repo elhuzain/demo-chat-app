@@ -117,6 +117,7 @@ export function Composer({ members, initialDraft = "", onSend }: ComposerProps) 
             <textarea
               ref={textarea}
               rows={2}
+              maxLength={4000}
               value={draft}
               aria-label="Message"
               aria-autocomplete="list"

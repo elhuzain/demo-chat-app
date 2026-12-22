@@ -28,6 +28,7 @@ export const messages: Record<string, ChatMessage[]> = {
       author: { name: "Omar", icon: "bolt" },
       day: "Today",
       time: "10:04",
+      mentions: [],
       text: `Quick checklist before we merge the socket layer:
 - Emit \`typing:start\` on keydown, throttled to 2s
 - Drop users from the list on \`disconnect\`, not on blur
@@ -46,6 +47,7 @@ export const messages: Record<string, ChatMessage[]> = {
       author: { name: "Sara", icon: "leaf" },
       day: "Today",
       time: "10:11",
+      mentions: ["Ahmed"],
       text: `@Ahmed can you check how code blocks render? This one wraps oddly:
 \`\`\`
 socket.on("presence", ({ id, status }) => {
@@ -58,6 +60,7 @@ socket.on("presence", ({ id, status }) => {
       author: { name: "Ahmed", icon: "star" },
       day: "Today",
       time: "10:14",
+      mentions: [],
       text: "Looks fine here. You can test it now: switch _Write_ to **Preview** before you send.",
     },
   ],

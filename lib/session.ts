@@ -1,4 +1,3 @@
-import { useMemo, useSyncExternalStore } from "react";
 import { avatarIcons, type Member, type Profile } from "./chat";
 
 /**
@@ -24,7 +23,7 @@ export function validateName(name: string, takenNames: string[]) {
   return null;
 }
 
-function parse(raw: string | null): Session | null {
+export function parseSession(raw: string | null): Session | null {
   try {
     const value = JSON.parse(raw ?? "null");
     return typeof value?.id === "string" &&
@@ -37,19 +36,13 @@ function parse(raw: string | null): Session | null {
   }
 }
 
-function subscribe(listener: () => void) {
+export function subscribeToSession(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-/** undefined while rendering on the server, null when nobody has joined. */
-export function useSession(): Session | null | undefined {
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => sessionStorage.getItem(KEY),
-    () => undefined,
-  );
-  return useMemo(() => (raw === undefined ? undefined : parse(raw)), [raw]);
+export function readSession() {
+  return sessionStorage.getItem(KEY);
 }
 
 export function join(profile: Profile) {

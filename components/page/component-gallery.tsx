@@ -1,8 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { AvatarIcon } from "@/lib/chat";
-import { channels, currentUserId, members, messages } from "@/lib/chat-sample";
+import type { AvatarIcon, ChatMessage } from "@/lib/chat";
+import {
+  channels,
+  currentUserId,
+  members,
+  messages as sampleMessages,
+} from "@/lib/chat-sample";
+import { formatTime } from "@/lib/format-date";
+import { findMentions } from "@/lib/markdown";
 import { Avatar } from "../avatar";
 import { AvatarOption } from "../avatar-option";
 import { Badge } from "../badge";
@@ -51,7 +58,20 @@ const names = members.map((m) => m.name);
 export function ComponentGallery() {
   const [channelId, setChannelId] = useState(general.id);
   const [icon, setIcon] = useState<AvatarIcon>("star");
+  const [messages, setMessages] = useState(sampleMessages);
   const [mode, setMode] = useState<"Write" | "Preview">("Write");
+
+  function send(id: string, text: string) {
+    const message: ChatMessage = {
+      id: crypto.randomUUID(),
+      author: ahmed,
+      day: "Today",
+      time: formatTime(new Date()),
+      text,
+      mentions: findMentions(text, names),
+    };
+    setMessages((all) => ({ ...all, [id]: [...(all[id] ?? []), message] }));
+  }
 
   return (
     <main className="mx-auto w-full max-w-[1504px] px-gutter py-space-l">
@@ -149,9 +169,11 @@ export function ComponentGallery() {
         <Specimen name="Message" path="message.tsx">
           <div className="pt-4">
             <Message
-              message={messages.general[0]}
-              members={members}
+              message={sampleMessages.general[0]}
               highlighted
+            />
+            <Message
+              message={{ ...sampleMessages.general[2], status: "failed" }}
             />
           </div>
         </Specimen>
@@ -208,7 +230,7 @@ export function ComponentGallery() {
           </div>
         </Specimen>
         <Specimen name="Message list" path="list/message-list.tsx">
-          <MessageList messages={messages.general} members={members} />
+          <MessageList messages={sampleMessages.general} />
         </Specimen>
         <Specimen name="Mention list" path="list/mention-list.tsx">
           <div className="max-w-80">
@@ -296,7 +318,7 @@ export function ComponentGallery() {
           <div className="@container h-[800px] border border-line">
             <ChannelView
               channel={general}
-              messages={messages.general}
+              messages={sampleMessages.general}
               members={members}
               typing="Omar"
             />
@@ -319,6 +341,7 @@ export function ComponentGallery() {
             currentUserId={currentUserId}
             typing="Omar"
             initialDraft="Hey @Sa"
+            onSend={send}
           />
         </div>
       </GallerySection>

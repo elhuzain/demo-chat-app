@@ -16,11 +16,14 @@ type ChannelViewProps = {
   /** Name of whoever is typing */
   typing?: string;
   initialDraft?: string;
+  /** False while the live connection is down */
+  connected?: boolean;
   /** Extra control before the heading, e.g. a menu button on small screens */
   leading?: ReactNode;
   onSend?: (text: string) => void;
   onEditChannel?: () => void;
   onReply?: (messageId: string) => void;
+  onRetry?: (messageId: string) => void;
 };
 
 export function ChannelView({
@@ -29,18 +32,22 @@ export function ChannelView({
   members,
   typing,
   initialDraft,
+  connected = true,
   leading,
   onSend,
   onEditChannel,
   onReply,
+  onRetry,
 }: ChannelViewProps) {
   const scroller = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const lastStatus = messages.at(-1)?.status;
 
-  // Keep the newest message in view
+  // Follow new messages, unless the reader has scrolled up
   useEffect(() => {
     const element = scroller.current;
-    if (element) element.scrollTop = element.scrollHeight;
-  }, [messages.length]);
+    if (element && atBottom.current) element.scrollTop = element.scrollHeight;
+  }, [messages.length, lastStatus]);
 
   return (
     <section className="flex h-full min-w-0 flex-1 flex-col bg-paper">
@@ -53,14 +60,18 @@ export function ChannelView({
       </PanelHeader>
       <div
         ref={scroller}
+        onScroll={({ currentTarget: el }) => {
+          atBottom.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        }}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-8 pb-3 @[720px]:px-4"
       >
         <div className="mt-auto">
           {messages.length > 0 ? (
             <MessageList
               messages={messages}
-              members={members}
               onReply={onReply}
+              onRetry={onRetry}
             />
           ) : (
             <p className="type-body px-4 text-ink-muted">
@@ -73,10 +84,19 @@ export function ChannelView({
         <Composer
           members={members}
           initialDraft={initialDraft}
-          onSend={onSend}
+          onSend={(text) => {
+            atBottom.current = true;
+            onSend?.(text);
+          }}
         />
         <div className="flex h-9 items-center px-3">
-          {typing && <TypingIndicator name={typing} />}
+          {connected ? (
+            typing && <TypingIndicator name={typing} />
+          ) : (
+            <p role="status" className="text-xs text-ink-muted">
+              Reconnecting…
+            </p>
+          )}
         </div>
       </div>
     </section>

@@ -69,3 +69,19 @@ export function parseMarkdown(source: string): Block[] {
 
   return blocks;
 }
+
+/** Which of these names the text mentions. Ignores anything inside code. */
+export function findMentions(source: string, names: string[]): string[] {
+  const found = new Set<string>();
+  const visit = (nodes: Inline[]) => {
+    for (const node of nodes) {
+      if (node.type === "mention") found.add(node.value);
+      else if ("children" in node) visit(node.children);
+    }
+  };
+  for (const block of parseMarkdown(source)) {
+    if (block.type === "paragraph") visit(block.children);
+    else if (block.type === "list") block.items.forEach(visit);
+  }
+  return names.filter((name) => found.has(name));
+}

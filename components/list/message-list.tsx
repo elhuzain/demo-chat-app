@@ -1,16 +1,16 @@
 import { Fragment } from "react";
-import type { ChatMessage, Member } from "@/lib/chat";
+import type { ChatMessage } from "@/lib/chat";
 import { DateDivider } from "../date-divider";
 import { Message } from "../message";
 
 type MessageListProps = {
   messages: ChatMessage[];
-  members: Member[];
   onReply?: (messageId: string) => void;
+  onRetry?: (messageId: string) => void;
 };
 
 /** Messages in order, with a divider wherever the day changes. */
-export function MessageList({ messages, members, onReply }: MessageListProps) {
+export function MessageList({ messages, onReply, onRetry }: MessageListProps) {
   return (
     <div className="flex flex-col gap-2">
       {messages.map((message, index) => (
@@ -22,8 +22,8 @@ export function MessageList({ messages, members, onReply }: MessageListProps) {
           )}
           <Message
             message={message}
-            members={members}
             onReply={() => onReply?.(message.id)}
+            onRetry={() => onRetry?.(message.id)}
           />
         </Fragment>
       ))}

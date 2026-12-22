@@ -9,15 +9,18 @@ Realtime).
 
 ## Status
 
-The interface and database schema are ready, but not connected to each other
-yet. For now the chat runs on sample data, and messages disappear on reload.
+You can chat live between tabs and devices, with channels and messages stored in
+Supabase. The member list shows only you until presence is
+added.
 
 - [x] Design tokens, with light and dark themes
 - [x] Chat interface: channels, members, Markdown messages with preview, and
       `@mention` autocomplete
 - [x] Join screen: pick a name and an icon
 - [x] Database schema, access rules and seed data
-- [ ] Live messages
+- [x] Supabase layer: reading, sending and live updates
+- [x] Load channels and messages, and receive new ones live
+- [x] Send messages, with a retry when sending fails
 - [ ] Presence (online and away) and typing indicators
 - [ ] Unread and mention indicators from real data
 - [ ] Threads
@@ -27,8 +30,7 @@ yet. For now the chat runs on sample data, and messages disappear on reload.
 ## Setup
 
 You need Node.js 20.9 or later, and a free [Supabase](https://supabase.com)
-project. Until live messages are added, you can skip steps 2 and 3 and still
-run the app.
+project.
 
 1. **Install the dependencies**
 
@@ -92,7 +94,10 @@ components/          Single elements, such as a button or a message
   list/              Elements that repeat a block for each item
   container/         Elements that hold other elements
   page/              Full pages
-lib/                 Types, session, Markdown parser, sample data, raw tokens
+hooks/               React hooks: chat state, unsent messages, session, current time
+lib/                 Types, session, Markdown parser, sample data for
+                     /components, raw tokens
+  supabase/          The only code that talks to Supabase
 scripts/             Development checks
 supabase/            Database migrations and seed data
 ```
@@ -126,6 +131,33 @@ courtesy and not security: anyone calling the API directly can use any name.
 
 The database enforces these rules with grants, row level security, constraints
 and a trigger.
+
+### Supabase layer
+
+Import from `@/lib/supabase`. It has no React code, and failed requests throw.
+
+| Function | Does |
+|---|---|
+| `getChannels()` | Loads all channels |
+| `getMessages()` | Loads the newest 1,000 messages, oldest first |
+| `createMessage(message)` | Saves a message. Safe to retry with the same `id` |
+| `subscribeToChat(listeners)` | Listens for new messages and channel changes. Returns a function that stops it |
+
+Events sent while disconnected are lost, so load the data again each time
+`onLiveChange(true)` is called.
+
+### Chat state
+
+`useChat()` in `hooks/use-chat.ts` runs once, when the app opens. It subscribes and
+loads everything, then loads again each time the subscription goes live, so
+messages sent while it was connecting or disconnected aren't missed. Messages are
+merged by `id`, so one that arrives twice is shown once. A failed load is retried
+every 5 seconds.
+
+A sent message appears at once as "Sending…". `hooks/use-outbox.ts` holds it until
+the database confirms it, or marks it "Not sent" after an error or 10 seconds.
+Trying again reuses the same `id`, so a message is never saved twice. Unsent
+messages are lost on reload.
 
 ### Real time (planned)
 

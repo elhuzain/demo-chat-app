@@ -311,7 +311,7 @@ export function ComponentGallery() {
         </Specimen>
         <Specimen name="Members panel" path="container/members-panel.tsx">
           <div className="flex h-[520px]">
-            <MembersPanel channelName={general.name} members={members} />
+            <MembersPanel members={members} />
           </div>
         </Specimen>
         <Specimen name="Channel view" path="container/channel-view.tsx">

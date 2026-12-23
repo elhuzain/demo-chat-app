@@ -104,7 +104,7 @@ export function ChatPage({
           }
         />
         <div className="hidden @[1080px]:block">
-          <MembersPanel channelName={channel.name} members={members} />
+          <MembersPanel members={members} />
         </div>
       </div>
     </div>

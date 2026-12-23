@@ -11,7 +11,11 @@ export function getSupabase(): SupabaseClient {
     if (!url || !key) {
       throw new Error("Supabase variables are missing. See .env.example.");
     }
-    client = createClient(url, key, { auth: { persistSession: false } });
+    client = createClient(url, key, {
+      auth: { persistSession: false },
+      // Browsers slow down timers in background tabs, which would drop the connection
+      realtime: { worker: true },
+    });
   }
   return client;
 }

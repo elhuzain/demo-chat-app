@@ -10,8 +10,7 @@ Realtime).
 ## Status
 
 You can chat live between tabs and devices, with channels and messages stored in
-Supabase. The member list shows only you until presence is
-added.
+Supabase, and see who else is online or away.
 
 - [x] Design tokens, with light and dark themes
 - [x] Chat interface: channels, members, Markdown messages with preview, and
@@ -21,7 +20,8 @@ added.
 - [x] Supabase layer: reading, sending and live updates
 - [x] Load channels and messages, and receive new ones live
 - [x] Send messages, with a retry when sending fails
-- [ ] Presence (online and away) and typing indicators
+- [x] Presence: online and away
+- [ ] Typing indicators
 - [ ] Unread and mention indicators from real data
 - [ ] Threads
 - [ ] Create, edit and delete channels
@@ -141,6 +141,7 @@ Import from `@/lib/supabase`. It has no React code, and failed requests throw.
 | `getChannels()` | Loads all channels |
 | `getMessages()` | Loads the newest 1,000 messages, oldest first |
 | `createMessage(message)` | Saves a message. Safe to retry with the same `id` |
+| `connectToPresence(onChange)` | Reports who is connected. Returns functions to share or hide this tab, and to disconnect |
 | `subscribeToChat(listeners)` | Listens for new messages and channel changes. Returns a function that stops it |
 
 Events sent while disconnected are lost, so load the data again each time
@@ -159,9 +160,18 @@ the database confirms it, or marks it "Not sent" after an error or 10 seconds.
 Trying again reuses the same `id`, so a message is never saved twice. Unsent
 messages are lost on reload.
 
-### Real time (planned)
+### Presence
 
-Each visitor will connect once, when they open the app, and share which channel
-they're in. That one connection will supply every channel's member list, and
-the unread and mention indicators for channels that aren't open. Presence,
-typing and unread state won't be stored in the database.
+`usePresence()` in `hooks/use-presence.ts` runs once, when the app opens. All tabs
+share one Supabase Realtime channel, so the member list shows everyone connected,
+whichever chat channel they're viewing. The join screen uses the same list to
+reject names in use.
+
+| State | Meaning |
+|---|---|
+| Online | Connected, and used in the last 5 minutes |
+| Away | Connected, but with no mouse, keyboard or touch input in that tab for 5 minutes |
+| Offline | Not connected, so not in the list |
+
+Leaving or closing the tab removes someone at once. After a lost connection, it
+takes until the server notices. Presence isn't stored in the database.

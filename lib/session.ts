@@ -23,14 +23,21 @@ export function validateName(name: string, takenNames: string[]) {
   return null;
 }
 
+export function isSession(value: unknown): value is Session {
+  const { id, name, icon } = (value ?? {}) as Partial<Session>;
+  return (
+    typeof id === "string" &&
+    typeof name === "string" &&
+    NAME.test(name) &&
+    icon !== undefined &&
+    avatarIcons.includes(icon)
+  );
+}
+
 export function parseSession(raw: string | null): Session | null {
   try {
-    const value = JSON.parse(raw ?? "null");
-    return typeof value?.id === "string" &&
-      NAME.test(value.name) &&
-      avatarIcons.includes(value.icon)
-      ? value
-      : null;
+    const value: unknown = JSON.parse(raw ?? "null");
+    return isSession(value) ? value : null;
   } catch {
     return null;
   }

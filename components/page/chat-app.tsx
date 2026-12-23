@@ -1,8 +1,8 @@
 "use client";
 
 import { useChat } from "@/hooks/use-chat";
+import { usePresence } from "@/hooks/use-presence";
 import { useSession } from "@/hooks/use-session";
-import type { Member } from "@/lib/chat";
 import { findMentions } from "@/lib/markdown";
 import { join, leave } from "@/lib/session";
 import { ChatPage } from "./chat-page";
@@ -13,13 +13,16 @@ const MAX_MENTIONS = 20;
 /** Shows the join screen until this tab has a name and icon, then the chat. */
 export function ChatApp() {
   const session = useSession();
+  const members = usePresence(session);
   const { channels, messages, connected, failed, send, retry } = useChat();
 
   // Server render: the session isn't known yet, so don't flash either screen
   if (session === undefined) return null;
 
+  const names = members.map((m) => m.name);
+
   if (!session) {
-    return <JoinPage takenNames={[]} onJoin={join} />;
+    return <JoinPage takenNames={names} onJoin={join} />;
   }
 
   if (!channels) {
@@ -32,9 +35,6 @@ export function ChatApp() {
       </p>
     );
   }
-
-  const members: Member[] = [{ ...session, presence: "online", note: "you" }];
-  const names = members.map((m) => m.name);
 
   return (
     <ChatPage

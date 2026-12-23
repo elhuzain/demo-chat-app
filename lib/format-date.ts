@@ -24,3 +24,11 @@ export function formatAgo(date: Date, now: Date): string {
   if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`;
   return `${Math.floor(minutes / (24 * 60))}d ago`;
 }
+
+/** At least 1m, because clocks can differ between computers. */
+export function formatIdle(since: Date, now: Date): string {
+  const minutes = Math.floor((now.getTime() - since.getTime()) / 60_000);
+  return minutes < 60
+    ? `idle ${Math.max(1, minutes)}m`
+    : `idle ${Math.floor(minutes / 60)}h`;
+}
